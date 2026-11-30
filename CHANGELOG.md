@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+* Added BepInEx configuration (`lupsy.valheim.birdheimveinminingcompat.cfg`) with a `WhitelistedGuids` option to allow whitelisting additional verified mod GUIDs alongside VeinMining (`local.valheim.sharedmining`).
+* Preserves Birdheim's `LoadingGuard` safeguard for all non-whitelisted mods.
+* Updated plugin assembly version to `1.1.0` and improved startup logging.
+
 ## 1.0.2
 * Added `CHANGELOG.md` to the Thunderstore package.
 
