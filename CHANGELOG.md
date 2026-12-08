@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+* Added notice to `README.md` and `manifest.json` that VeinMining (`local.valheim.sharedmining`) is now natively whitelisted in **Birdheim 1.1.9+**.
+* Clarified that the plugin remains safe to keep installed (duplicate entries are skipped automatically) and continues to work as a selective, config-driven whitelist for other verified mods.
+
 ## 1.1.0
 * Added BepInEx configuration (`lupsy.valheim.birdheimveinminingcompat.cfg`) with a `WhitelistedGuids` option to allow whitelisting additional verified mod GUIDs alongside VeinMining (`local.valheim.sharedmining`).
 * Preserves Birdheim's `LoadingGuard` safeguard for all non-whitelisted mods.

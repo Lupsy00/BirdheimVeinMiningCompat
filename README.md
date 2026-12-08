@@ -1,7 +1,13 @@
 # Birdheim VeinMining Compat
 
+> **Notice (Birdheim 1.1.9+):** As of **Birdheim 1.1.9**, VeinMining (`local.valheim.sharedmining`) is officially included in Birdheim's built-in `LoadingGuard.Known` whitelist.  
+> * **Only using VeinMining?** You no longer need this patch on Birdheim 1.1.9+ (keeping it installed is harmless, as duplicate entries are skipped automatically).  
+> * **Need to whitelist other verified mods?** This plugin remains useful as a lightweight, config-driven way to selectively add other compatible mod GUIDs to `LoadingGuard.Known` without blindly disabling Birdheim's 100 m safeguard.
+
+---
+
 ## What
-A lightweight compatibility patch that allows **Birdheim** (by *HansenbansenTeam*) and **VeinMining** (by *BranchOfYore*) to work together without restricting your bird's flight range—and provides an optional config to selectively whitelist additional verified mods without blindly disabling Birdheim's safeguard.
+A lightweight compatibility patch originally created so **Birdheim** (by *HansenbansenTeam*) and **VeinMining** (by *BranchOfYore*) could work together without restricting your bird's flight range—now also serving as a minimal, config-driven whitelist for selectively allowing other verified mods without disabling Birdheim's safeguard globally.
 
 ---
 
@@ -9,17 +15,17 @@ A lightweight compatibility patch that allows **Birdheim** (by *HansenbansenTeam
 To keep the world loaded around your bird while flying far away from your character, **Birdheim** monitors Harmony patches on core Valheim world-loading and cleanup methods (such as `ZNetScene.RemoveObjects` and `ZNetScene.CreateDestroyObjects`).
 
 If Birdheim detects an unrecognized mod hooking into these methods, it triggers a built-in safety mechanism (`LoadingGuard`) and hard-caps your bird's maximum flight distance to **100 meters** around your body—regardless of your Bird Bond skill level or config settings—logging a warning such as:
-> `[Warning: Birdheim] flights stay within 100 m of the body, in one loaded area: local.valheim.sharedmining on ZNetScene.RemoveObjects`
+> `[Warning: Birdheim] flights stay within 100 m of the body, in one loaded area: <mod.guid> on ZNetScene.RemoveObjects`
 
-Because **VeinMining** (`BranchOfYore-VeinMining`, internal BepInEx GUID `local.valheim.sharedmining`) hooks `ZNetScene.RemoveObjects` solely to handle destroyed ore segments and network synchronization, this is a false positive. Both mods are functionally compatible, yet Birdheim's safeguard blocks long-distance flights whenever VeinMining is installed.
+Prior to Birdheim 1.1.12, **VeinMining** (`BranchOfYore-VeinMining`, internal BepInEx GUID `local.valheim.sharedmining`) triggered this safeguard as a false positive. Other compatible mods can still trigger the same restriction until they are officially added to Birdheim's built-in whitelist.
 
 ---
 
 ## How
-Instead of modifying either mod's assembly files or blindly turning off `LoadingGuard` globally, this plugin runs once during BepInEx startup (`Awake`) after Birdheim has loaded:
+Instead of modifying any mod's assembly files or blindly turning off `LoadingGuard` globally, this plugin runs once during BepInEx startup (`Awake`) after Birdheim has loaded:
 
 1. **Reflection Lookup:** Using Harmony's `AccessTools`, it locates Birdheim's internal `LoadingGuard` class without requiring a hard assembly reference (keeping it resilient against future Birdheim updates).
-2. **Selective Whitelist Injection:** It reads the configured GUIDs from its BepInEx config file (defaulting to `"local.valheim.sharedmining"`) and appends them to Birdheim's static `LoadingGuard.Known` collection.
+2. **Selective Whitelist Injection:** It reads the configured GUIDs from its BepInEx config file (defaulting to `"local.valheim.sharedmining"`) and appends any missing entries to Birdheim's static `LoadingGuard.Known` collection.
 3. **Result:** When `LoadingGuard.Check()` evaluates active Harmony patches upon loading a world, whitelisted mods are recognized as safe while Birdheim's 100 m safeguard remains fully active for any unknown or genuinely incompatible mods.
 
 ---
@@ -39,7 +45,7 @@ WhitelistedGuids = local.valheim.sharedmining
 ---
 
 ## Installation & Multiplayer
-* **Client-side:** Because Birdheim runs its `LoadingGuard` check and area-loading logic locally on each player's client, this patch only needs to be installed on the **client** (for every player using both Birdheim and any whitelisted mod).
+* **Client-side:** Because Birdheim runs its `LoadingGuard` check and area-loading logic locally on each player's client, this patch only needs to be installed on the **client** (for every player using Birdheim alongside any whitelisted mod).
 * **Dedicated Servers:** Installing it on a server is not required, though keeping it in a shared server modpack will not cause any issues.
 * *(Note: Multiplayer behavior has not been extensively tested yet, as this patch was developed and verified in singleplayer, but since it only modifies a local client-side whitelist, it should work identically in multiplayer sessions.)*
 
@@ -47,12 +53,12 @@ WhitelistedGuids = local.valheim.sharedmining
 
 ## Notes & Disclaimer
 * **Minimal Footprint & Safety:** This mod does not patch any game methods directly, alter save data, or change how Birdheim operates. All it does is use Harmony's reflection utilities once on startup to append the configured GUID strings to Birdheim's existing `LoadingGuard.Known` list in memory. Still, as with any Valheim mod, **always back up your worlds and characters** and use at your own risk.
-* **Future Birdheim Updates:** If the Birdheim team officially adds `local.valheim.sharedmining` to their built-in `LoadingGuard.Known` whitelist in a future update, this entry becomes harmless (the plugin checks whether each GUID is already present before adding it). Conversely, should the Birdheim developers ever determine that VeinMining causes genuine issues with Birdheim's world-loading logic, an appropriate warning/disclaimer will be added here.
+* **Birdheim 1.1.12+ Native Support:** Because Birdheim 1.1.12 officially added `local.valheim.sharedmining` to `LoadingGuard.Known`, the default VeinMining entry is automatically skipped on newer Birdheim builds and does not cause duplicates or errors.
 
 ---
 
 ## Credits
-* **[Birdheim](https://thunderstore.io/c/valheim/p/HansenbansenTeam/Birdheim/)** by **HansenbansenTeam** — for the original bird companion & flight mod.
+* **[Birdheim](https://thunderstore.io/c/valheim/p/HansenbansenTeam/Birdheim/)** by **HansenbansenTeam** — for the original bird companion & flight mod (and for adding native VeinMining support in 1.1.12).
 * **[VeinMining](https://thunderstore.io/c/valheim/p/BranchOfYore/VeinMining/)** by **BranchOfYore** — for the original multiplayer vein-mining mod.
 
 ---
